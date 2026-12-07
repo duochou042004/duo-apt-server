@@ -48,5 +48,6 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 - [ ] G-2 (hoãn) ADR-006 Bước B: publish dự phòng trên GitHub — chỉ khi quota GitLab gây vấn đề; cần token R2 thứ 2 + subkey xuất lại từ USB.
 
 ## Vận hành (định kỳ)
+- [x] 2026-12-07 06:20 UTC kiểm vận hành: không pipeline mới, plan local no-op, 41 test OK (`env-check-20261207.md`). Lần kiểm kế: sau schedule 2026-12-10.
 - [ ] Đầu mỗi tháng: skill `free-tier-check`.
 - [ ] Tháng 9/2028: gia hạn subkey (RUNBOOK §5), client tải lại khóa trước 2028-12-04.

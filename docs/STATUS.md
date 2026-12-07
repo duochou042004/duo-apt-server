@@ -9,15 +9,15 @@ Cập nhật: 2026-12-07 · Phase hiện tại: **4 XONG** (2026-12-07) — dự
   - GitLab private `duochou042004/duo-apt-server` (id 89913922), `main` protected, 5 biến CI, nguồn `api` (ADR-005).
   - Publish đầu `BOOTSTRAP=1` (18 gói) OK; client trixie/noble/arm64 cài + rollback OK; lần chạy không đổi = no-op 21 s, không ghi R2.
   - Schedule `17 3 */3 * *` UTC (id 4605723): lần đầu 2026-12-07 04:09 UTC — pipeline 3162174714 success, no-op 15 s, không ghi R2 (`phase4-schedule-20261207.md`). Kế tiếp 2026-12-10.
-- Env check 2026-12-07 đủ công cụ; 41 unit test OK (`env-check-20261207.md`).
+- Env check 2026-12-07 (2 lần) đủ công cụ; 41 unit test OK; kiểm vận hành 06:20 UTC: không pipeline mới, plan local no-op (`env-check-20261207.md`).
 - Khóa đầy đủ đã có passphrase, cất USB offline, xóa khỏi đĩa (2026-12-07, `phase3-gpg-key-20261205.md`).
 - Evidence: `docs/evidence/phase3-*-2026120{5,6}.*`, `review-phase3-20261206.md`.
 
-## Còn chờ người dù- Phase 4 xong 2026-12-07 (người dùng duyệt cùng ngày):
+- Phase 4 xong 2026-12-07 (người dùng duyệt cùng ngày):
   - README: hướng dẫn client (keyring, kiểm đúng 1 khóa + fingerprint, deb822, dọn `/usr/local/bin`, gỡ/pin WakeMeOps, rollback + hold) — kiểm Podman trixie/noble.
   - `docs/RUNBOOK.md`: pipeline fail/mã thoát, thêm tool, gia hạn subkey (diễn tập bằng khóa test), thay subkey khi lộ (chưa diễn tập), xoay token R2, khôi phục. Review độc lập: 3 MAJOR đã sửa (`review-phase4-20261207.md`).
   - Free tier tháng 12: GitLab 3/400 phút; R2 0,29 GB, ~80 Class A, ~130 Class B (`free-tier-check-20261207.md`). ⚠️ Quota GitLab chung namespace: tháng 8/10 project khác dùng > 400.
   - Skill `free-tier-check` (chạy đầu mỗi tháng).
 
 ## Còn chờ người dùng
-- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261207-03.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).
+- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261207-04.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).
