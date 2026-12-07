@@ -1,0 +1,170 @@
+[
+  {
+    "tag_name": "v2.7.1",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-11-09T04:15:04Z",
+    "assets": [
+      {
+        "name": "multiple.intoto.jsonl",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/multiple.intoto.jsonl",
+        "digest": "sha256:7e07392792f013c036543008bb744272e384a88421a43a2b3dafa6da954589a6"
+      },
+      {
+        "name": "osv-scanner_linux_amd64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64",
+        "digest": "sha256:fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+      },
+      {
+        "name": "osv-scanner_linux_arm64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_arm64",
+        "digest": "sha256:983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81"
+      },
+      {
+        "name": "osv-scanner_SHA256SUMS",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_SHA256SUMS",
+        "digest": "sha256:f7d6b86d974ad856e2e944e3556d58033d76b7bb7126c76731129f1f1a12fd89"
+      }
+    ]
+  },
+  {
+    "tag_name": "v2.7.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-10-12T01:32:07Z",
+    "assets": [
+      {
+        "name": "multiple.intoto.jsonl",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.0/multiple.intoto.jsonl",
+        "digest": "sha256:f76e4c6fe6c5f12cb209978418ac42de3da63251bdbef16417645c7660f10ea8"
+      },
+      {
+        "name": "osv-scanner_linux_amd64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_amd64",
+        "digest": "sha256:160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b"
+      },
+      {
+        "name": "osv-scanner_linux_arm64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_linux_arm64",
+        "digest": "sha256:4061ef4c021ed3c47f203b818f337e351336cc5cd67c0274fc36bd1dfc728dd7"
+      },
+      {
+        "name": "osv-scanner_SHA256SUMS",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.7.0/osv-scanner_SHA256SUMS",
+        "digest": "sha256:95d69019bcfe0586eb8f07aad4c56e2f734ee969e8e3e209591f259a1bfde88c"
+      }
+    ]
+  },
+  {
+    "tag_name": "v2.6.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-09-14T02:55:16Z",
+    "assets": [
+      {
+        "name": "multiple.intoto.jsonl",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.6.0/multiple.intoto.jsonl",
+        "digest": "sha256:ca8bdfcccc7bad933d5dda5e1dca1bddccad783135afd44bf9359fef37725466"
+      },
+      {
+        "name": "osv-scanner_linux_amd64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_linux_amd64",
+        "digest": "sha256:ca69b3d3cd08f889a49dc0a383122f71cc528b83803671df5fd874d97485b108"
+      },
+      {
+        "name": "osv-scanner_linux_arm64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_linux_arm64",
+        "digest": "sha256:2c71403eb443d05891c4f268c3ad771cf4f16e5443463fd7851ef8f454d3c7e4"
+      },
+      {
+        "name": "osv-scanner_SHA256SUMS",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_SHA256SUMS",
+        "digest": "sha256:29f6fbc8bdd02d977df4b0987705d046233c36b70469a7021c623e8c155c9ddc"
+      }
+    ]
+  },
+  {
+    "tag_name": "v2.5.1",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-08-17T04:29:53Z",
+    "assets": [
+      {
+        "name": "multiple.intoto.jsonl",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.1/multiple.intoto.jsonl",
+        "digest": "sha256:664273601759eb6540f35bfdbfa6ff083026c09e2e9bb7ad3cded795967dd462"
+      },
+      {
+        "name": "osv-scanner_linux_amd64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.1/osv-scanner_linux_amd64",
+        "digest": "sha256:f9f25499a2c8cc367b3af45df2ea7eeca7fbccceab9c35079968f4b3652194be"
+      },
+      {
+        "name": "osv-scanner_linux_arm64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.1/osv-scanner_linux_arm64",
+        "digest": "sha256:3d0f5aa5a6baa8eb32bcef247388e149ef6030a6634ccae6fa0d62681fb27a6d"
+      },
+      {
+        "name": "osv-scanner_SHA256SUMS",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.1/osv-scanner_SHA256SUMS",
+        "digest": "sha256:40120ab7d670199f6663d76f9806b6d11ab3c402df808e5cc4e13c5cb0643356"
+      }
+    ]
+  },
+  {
+    "tag_name": "v2.5.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-08-07T05:23:52Z",
+    "assets": [
+      {
+        "name": "multiple.intoto.jsonl",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.0/multiple.intoto.jsonl",
+        "digest": "sha256:b3b5f52fc7033cbe6e171ab269a975e0fec9af791b4ea738710665534427ebef"
+      },
+      {
+        "name": "osv-scanner_linux_amd64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.0/osv-scanner_linux_amd64",
+        "digest": "sha256:edcfc41d257db36148f065055655fe3fcfc434b0b423ea67468a84c207524e0c"
+      },
+      {
+        "name": "osv-scanner_linux_arm64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.0/osv-scanner_linux_arm64",
+        "digest": "sha256:fe152e1a546af223e6c557cc3111a8bb3e5dc02fcbf7dbe95d26567c0f0041f2"
+      },
+      {
+        "name": "osv-scanner_SHA256SUMS",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.5.0/osv-scanner_SHA256SUMS",
+        "digest": "sha256:524e212217433dfc5445518270a1a8017b5a9a886530df0413c5e20e06a33d3a"
+      }
+    ]
+  },
+  {
+    "tag_name": "v2.4.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-06-18T13:35:18Z",
+    "assets": [
+      {
+        "name": "multiple.intoto.jsonl",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.4.0/multiple.intoto.jsonl",
+        "digest": "sha256:9ef16324e97bec3b915e93acfa9ad38673333452bb28299ab7317a3c14847d0b"
+      },
+      {
+        "name": "osv-scanner_linux_amd64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_amd64",
+        "digest": "sha256:15314940c10d26af9c6649f150b8a47c1262e8fc7e17b1d1029b0e479e8ed8a0"
+      },
+      {
+        "name": "osv-scanner_linux_arm64",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_linux_arm64",
+        "digest": "sha256:44e580752910f0ff36ec99aff59af20f65df1e859aa31e5605a8f0d055b496e9"
+      },
+      {
+        "name": "osv-scanner_SHA256SUMS",
+        "browser_download_url": "https://github.com/google/osv-scanner/releases/download/v2.4.0/osv-scanner_SHA256SUMS",
+        "digest": "sha256:9d6fff9bac4d77269c8b04a1b74b72cd087842106abd11d8e0426ab07b2dd441"
+      }
+    ]
+  }
+]

@@ -1,0 +1,128 @@
+[
+  {
+    "tag_name": "v1.135.0",
+    "upcoming_release": false,
+    "released_at": "2026-12-03T04:30:49.347Z",
+    "assets": {
+      "links": [
+        {
+          "name": "glab_1.135.0_linux_amd64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.135.0/downloads/glab_1.135.0_linux_amd64.deb"
+        },
+        {
+          "name": "checksums.txt",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.135.0/downloads/checksums.txt"
+        },
+        {
+          "name": "glab_1.135.0_linux_arm64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.135.0/downloads/glab_1.135.0_linux_arm64.deb"
+        }
+      ]
+    }
+  },
+  {
+    "tag_name": "v1.134.0",
+    "upcoming_release": false,
+    "released_at": "2026-12-01T12:18:20.800Z",
+    "assets": {
+      "links": [
+        {
+          "name": "glab_1.134.0_linux_amd64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/glab_1.134.0_linux_amd64.deb"
+        },
+        {
+          "name": "checksums.txt",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/checksums.txt"
+        },
+        {
+          "name": "glab_1.134.0_linux_arm64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.134.0/downloads/glab_1.134.0_linux_arm64.deb"
+        }
+      ]
+    }
+  },
+  {
+    "tag_name": "v1.133.0",
+    "upcoming_release": false,
+    "released_at": "2026-11-25T10:20:31.974Z",
+    "assets": {
+      "links": [
+        {
+          "name": "glab_1.133.0_linux_amd64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_amd64.deb"
+        },
+        {
+          "name": "checksums.txt",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/checksums.txt"
+        },
+        {
+          "name": "glab_1.133.0_linux_arm64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.133.0/downloads/glab_1.133.0_linux_arm64.deb"
+        }
+      ]
+    }
+  },
+  {
+    "tag_name": "v1.132.0",
+    "upcoming_release": false,
+    "released_at": "2026-11-24T12:24:17.916Z",
+    "assets": {
+      "links": [
+        {
+          "name": "checksums.txt",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.132.0/downloads/checksums.txt"
+        },
+        {
+          "name": "glab_1.132.0_linux_arm64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.132.0/downloads/glab_1.132.0_linux_arm64.deb"
+        },
+        {
+          "name": "glab_1.132.0_linux_amd64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.132.0/downloads/glab_1.132.0_linux_amd64.deb"
+        }
+      ]
+    }
+  },
+  {
+    "tag_name": "v1.131.0",
+    "upcoming_release": false,
+    "released_at": "2026-11-17T12:17:04.280Z",
+    "assets": {
+      "links": [
+        {
+          "name": "glab_1.131.0_linux_amd64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.131.0/downloads/glab_1.131.0_linux_amd64.deb"
+        },
+        {
+          "name": "glab_1.131.0_linux_arm64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.131.0/downloads/glab_1.131.0_linux_arm64.deb"
+        },
+        {
+          "name": "checksums.txt",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.131.0/downloads/checksums.txt"
+        }
+      ]
+    }
+  },
+  {
+    "tag_name": "v1.130.0",
+    "upcoming_release": false,
+    "released_at": "2026-11-10T13:22:52.624Z",
+    "assets": {
+      "links": [
+        {
+          "name": "glab_1.130.0_linux_amd64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.130.0/downloads/glab_1.130.0_linux_amd64.deb"
+        },
+        {
+          "name": "checksums.txt",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.130.0/downloads/checksums.txt"
+        },
+        {
+          "name": "glab_1.130.0_linux_arm64.deb",
+          "direct_asset_url": "https://gitlab.com/gitlab-org/cli/-/releases/v1.130.0/downloads/glab_1.130.0_linux_arm64.deb"
+        }
+      ]
+    }
+  }
+]

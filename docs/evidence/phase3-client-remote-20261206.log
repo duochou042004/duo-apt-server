@@ -1,0 +1,69 @@
+===== docker.io/library/debian:trixie 
+gpg: directory '/root/.gnupg' created
+gpg: keybox '/root/.gnupg/pubring.kbx' created
+gpg: /root/.gnupg/trustdb.gpg: trustdb created
+fingerprint OK: 51EEBF678BE022FD727AD9DC5A4A644D537FC837
+Get:4 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable InRelease [1122 B]
+Get:5 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main arm64 Packages [1020 B]
+Get:6 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main amd64 Packages [1028 B]
+glab 1.135.0 (97b6c4d83)
+8.30.1
+osv-scanner version: 2.7.1
+glab:
+  Installed: 1.135.0
+  Candidate: 1.135.0
+  Version table:
+ *** 1.135.0 500
+        500 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1.134.0 500
+rollback OK: 1.134.0
+===== docker.io/library/ubuntu:24.04 
+debconf: delaying package configuration, since apt-utils is not installed
+gpg: directory '/root/.gnupg' created
+gpg: keybox '/root/.gnupg/pubring.kbx' created
+gpg: /root/.gnupg/trustdb.gpg: trustdb created
+fingerprint OK: 51EEBF678BE022FD727AD9DC5A4A644D537FC837
+Get:3 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable InRelease [1122 B]
+Get:6 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main arm64 Packages [977 B]
+Get:7 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main amd64 Packages [980 B]
+debconf: delaying package configuration, since apt-utils is not installed
+glab 1.135.0 (97b6c4d83)
+8.30.1
+osv-scanner version: 2.7.1
+glab:
+  Installed: 1.135.0
+  Candidate: 1.135.0
+  Version table:
+ *** 1.135.0 500
+        500 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main amd64 Packages
+        100 /var/lib/dpkg/status
+     1.134.0 500
+debconf: delaying package configuration, since apt-utils is not installed
+rollback OK: 1.134.0
+===== docker.io/library/debian:trixie --platform linux/arm64
+Trying to pull docker.io/library/debian:trixie...
+Getting image source signatures
+Copying blob sha256:6bf9dd8e528e8b59aba65241842ec43567ab9ff163d6d444bb4701ece0f11093
+Copying config sha256:9f0a077d7897312545501a3337fed8d09e0ede52576ae4d1f1dedb42bb0f3f65
+Writing manifest to image destination
+gpg: directory '/root/.gnupg' created
+gpg: keybox '/root/.gnupg/pubring.kbx' created
+gpg: /root/.gnupg/trustdb.gpg: trustdb created
+fingerprint OK: 51EEBF678BE022FD727AD9DC5A4A644D537FC837
+Get:4 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable InRelease [1122 B]
+Get:5 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main amd64 Packages [1028 B]
+Get:6 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main arm64 Packages [1020 B]
+glab 1.135.0 (97b6c4d83)
+8.30.1
+osv-scanner version: 2.7.1
+glab:
+  Installed: 1.135.0
+  Candidate: 1.135.0
+  Version table:
+ *** 1.135.0 500
+        500 https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev stable/main arm64 Packages
+        100 /var/lib/dpkg/status
+     1.134.0 500
+rollback OK: 1.134.0
+client-remote: all OK

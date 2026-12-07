@@ -1,0 +1,55 @@
+---
+# duo-apt-server CI (ARCHITECTURE §9). Schedule "17 3 */3 * *" UTC + manual "Run pipeline" on main.
+# No trigger rule (api = glab ci run, ADR-005), no artifacts, no cache. Heavy tests (Podman smoke) run locally only.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_PIPELINE_SOURCE == "api"  # glab ci run by a Maintainer (user decision 2026-12-05); not the Trigger API
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+default:
+  image: docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+  interruptible: false
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_CACHE_DIR: "1"
+  PIP_ROOT_USER_ACTION: ignore
+
+validate:  # MR only: light, offline (no protected variables are available here)
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: [tools.yaml, scripts/**/*, packaging/**/*, tests/**/*, ci/**/*, .gitlab-ci.yml, .yamllint]
+  script:
+    - 'pip install --require-hashes --only-binary=:all: -r ci/requirements.txt'
+    - yamllint .
+    - python3 scripts/updater.py validate
+    - python3 -m unittest discover -s tests -p 'test_unit.py'
+    - python3 scripts/updater.py plan --dry-run --fixtures tests/fixtures
+
+update:
+  rules:
+    - if: $CI_PIPELINE_SOURCE =~ /^(schedule|web|api)$/ && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == "main"
+  resource_group: apt-publish
+  timeout: 30m
+  variables:
+    RCLONE_CONFIG_R2_TYPE: s3
+    RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+    RCLONE_CONFIG_R2_REGION: auto
+    RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+    RCLONE_REMOTE: r2:duo-apt
+    # Set by hand in "Run pipeline" only: DRY_RUN=1 (print plan), BOOTSTRAP=1 (very first publish).
+  script:
+    - export KEYRING=keys/duo-apt.asc  # fixed in the script: pipeline variables cannot override it (R2)
+    - 'pip install --require-hashes --only-binary=:all: -r ci/requirements.txt'
+    # A: plan needs only python + PyYAML + sqv (in the image). No changes -> exit 0, no R2 writes.
+    - python3 scripts/updater.py plan --state-url "$R2_PUBLIC_URL" --json out/plan.json
+    - if [ "${DRY_RUN:-0}" = "1" ] || [ ! -s out/plan.json ]; then echo "nothing to publish"; exit 0; fi
+    # B: pinned toolchain (sha256 verified), then build without any secret in the environment.
+    - scripts/install-toolchain.sh /usr/local/bin
+    - >-
+      env -u APT_SIGNING_KEY_B64 -u RCLONE_CONFIG_R2_ACCESS_KEY_ID -u RCLONE_CONFIG_R2_SECRET_ACCESS_KEY -u GITHUB_TOKEN
+      python3 scripts/updater.py build --plan out/plan.json --out out
+    # C+D: index, sign, upload in order, retire/delete. Exit 3 = some tool failed (job fails -> email).
+    - scripts/publish.sh out/plan.json

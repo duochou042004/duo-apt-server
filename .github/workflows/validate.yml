@@ -1,0 +1,32 @@
+---
+# ADR-006 step A: offline checks on GitHub (public repo, free standard runners). No secrets used.
+name: validate
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      # same pinned image as the GitLab CI job (.gitlab-ci.yml default.image)
+      image: docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      PIP_NO_CACHE_DIR: "1"
+      PIP_ROOT_USER_ACTION: ignore
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: 'pip install --require-hashes --only-binary=:all: -r ci/requirements.txt'
+      - run: yamllint .
+      - run: python3 scripts/updater.py validate
+      - run: python3 scripts/updater.py plan --dry-run --fixtures tests/fixtures
+      # pinned toolchain (sha256-verified) so the e2e tests run too (they skip without it)
+      - run: scripts/install-toolchain.sh /usr/local/bin
+      - run: python3 -m unittest discover -s tests -v

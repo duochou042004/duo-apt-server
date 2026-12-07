@@ -1,0 +1,31 @@
+---
+# ADR-006 step A: install from the PUBLISHED repo in throwaway containers (amd64 + native arm64).
+# Read-only against R2; no secrets. Weekly + manual (scheduled runs stop after 60 days without repo activity).
+name: client-test
+"on":
+  workflow_dispatch:
+  schedule:
+    - cron: "41 6 * * 1"
+permissions:
+  contents: read
+jobs:
+  amd64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/smoke/client-remote.sh docker.io/library/debian:trixie docker.io/library/ubuntu:24.04
+        env:
+          CONTAINER: docker
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tests/smoke/client-remote.sh docker.io/library/debian:trixie docker.io/library/ubuntu:24.04
+        env:
+          CONTAINER: docker

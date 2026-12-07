@@ -1,0 +1,52 @@
+---
+# duo-apt-server manifest (PROJECT_BRIEF §6, ARCHITECTURE §6).
+# Templates: {version} = upstream version without "v"; {arch} = value after arch_map.
+repo:
+  origin: duo-apt
+  label: Duo APT
+  suite: stable
+  codename: stable
+  component: main
+  architectures: [amd64, arm64]
+  maintainer: "Duo APT <apt@duo-apt.invalid>"  # finalized in Phase 3 (2026-12-05)
+  retention:
+    keep: 3          # newest stable releases kept per package
+    grace_hours: 24  # minimum age before a retired file is deleted
+
+tools:
+  - name: glab
+    source: {type: gitlab, project: gitlab-org/cli}
+    strategy: passthrough
+    asset: "glab_{version}_linux_{arch}.deb"
+    arch_map: {amd64: amd64, arm64: arm64}
+    checksums: "checksums.txt"
+    homepage: https://gitlab.com/gitlab-org/cli
+
+  - name: gitleaks
+    source: {type: github, repo: gitleaks/gitleaks}
+    strategy: repackage
+    asset: "gitleaks_{version}_linux_{arch}.tar.gz"
+    arch_map: {amd64: x64, arm64: arm64}
+    checksums: "gitleaks_{version}_checksums.txt"
+    binary_in_archive: gitleaks
+    install_as: /usr/bin/gitleaks
+    revision: 1
+    summary: Detect secrets in git repos, files and stdin
+    homepage: https://github.com/gitleaks/gitleaks
+    license: MIT
+
+  - name: osv-scanner
+    source: {type: github, repo: google/osv-scanner}
+    strategy: repackage
+    asset: "osv-scanner_linux_{arch}"
+    arch_map: {amd64: amd64, arm64: arm64}
+    checksums: "osv-scanner_SHA256SUMS"
+    provenance:
+      type: slsa
+      file: multiple.intoto.jsonl
+      source_uri: github.com/google/osv-scanner
+    install_as: /usr/bin/osv-scanner
+    revision: 1
+    summary: Vulnerability scanner using the OSV database
+    homepage: https://github.com/google/osv-scanner
+    license: Apache-2.0

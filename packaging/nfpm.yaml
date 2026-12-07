@@ -1,0 +1,16 @@
+---
+# Base nFPM config for repackaged tools. scripts/updater.py loads this file and fills
+# name/arch/version/release/maintainer/description/homepage/license/mtime/contents[0]
+# per package (nFPM does not expand env vars in mtime or contents.src).
+# mtime = upstream release publish time -> byte-reproducible .deb (ARCHITECTURE §5, I1).
+platform: linux
+version_schema: none
+section: utils
+priority: optional
+contents:
+  - src: REPLACED
+    dst: REPLACED
+    file_info:
+      mode: 0755
+      owner: root
+      group: root

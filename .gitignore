@@ -1,0 +1,20 @@
+# Secrets — never commit
+*.secret.asc
+*.key
+*.pem
+.env
+.env.*
+rclone.conf
+secring.*
+private-keys-v1.d/
+
+# Build / work dirs
+out/
+work/
+public/
+.venv/
+__pycache__/
+*.pyc
+
+# Local Claude Code settings
+.claude/settings.local.json
