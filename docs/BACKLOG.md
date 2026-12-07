@@ -45,6 +45,7 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 
 ## ADR-006 — GitHub
 - [x] G-1 ADR-006 Bước A (2026-12-07): GitHub public snapshot + `validate`/`client-test` workflows, đều pass, $0 — `github-mirror-20261207.md`.
+- [x] G-3 (2026-12-07) Client test dùng `ubuntu:rolling` thay 24.04; run 47786818059 pass — `client-test-rolling-20261207.md`.
 - [ ] G-2 (hoãn) ADR-006 Bước B: publish dự phòng trên GitHub — chỉ khi quota GitLab gây vấn đề; cần token R2 thứ 2 + subkey xuất lại từ USB.
 
 ## Vận hành (định kỳ)

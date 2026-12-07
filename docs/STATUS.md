@@ -20,4 +20,5 @@ Cập nhật: 2026-12-07 · Phase hiện tại: **4 XONG** (2026-12-07) — dự
   - Skill `free-tier-check` (chạy đầu mỗi tháng).
 
 ## Còn chờ người dùng
-- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261207-04.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).
+- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261207-05.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).
+- 2026-12-07: client test Ubuntu đổi sang `ubuntu:rolling` (hiện 26.10) theo yêu cầu người dùng; run 47786818059 pass amd64+arm64 (`client-test-rolling-20261207.md`).
