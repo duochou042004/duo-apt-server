@@ -14,7 +14,7 @@ APT repository cá nhân, tự động cập nhật `glab`, `gitleaks`, `osv-sca
 
 Chỉ tin khóa khi fingerprint primary khớp **đúng** dòng trên (đối chiếu với bản README này trên GitLab, không phải với file vừa tải).
 
-## Cài đặt trên client (Debian 13, Ubuntu 24.04; amd64/arm64)
+## Cài đặt trên client (Debian 13, Ubuntu bản mới nhất; amd64/arm64)
 
 Không dùng `curl | sudo bash`. Chỉ tải **khóa công khai**, kiểm fingerprint, rồi khai báo nguồn deb822 với `Signed-By`.
 

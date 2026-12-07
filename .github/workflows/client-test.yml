@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - run: tests/smoke/client-remote.sh docker.io/library/debian:trixie docker.io/library/ubuntu:24.04
+      - run: tests/smoke/client-remote.sh docker.io/library/debian:trixie docker.io/library/ubuntu:rolling
         env:
           CONTAINER: docker
   arm64:
@@ -26,6 +26,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - run: tests/smoke/client-remote.sh docker.io/library/debian:trixie docker.io/library/ubuntu:24.04
+      - run: tests/smoke/client-remote.sh docker.io/library/debian:trixie docker.io/library/ubuntu:rolling
         env:
           CONTAINER: docker

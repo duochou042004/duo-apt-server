@@ -2,7 +2,7 @@
 # Local-only smoke test (PROJECT_BRIEF §9 Phase 2): REAL upstream releases -> plan/build (real
 # SHA-256 + slsa-verifier) -> publish.sh to a local directory (rclone) signed with a throwaway
 # model-A key -> serve over HTTP on 127.0.0.1 -> apt in Podman containers.
-# Usage: tests/smoke/smoke.sh [image ...]   (default: debian:trixie ubuntu:24.04)
+# Usage: tests/smoke/smoke.sh [image ...]   (default: debian:trixie ubuntu:rolling)
 #   SMOKE_ARM64=1 also runs debian:trixie as linux/arm64 under qemu-user-static.
 #   SMOKE_REUSE=1 keep work/smoke/remote from a previous run (skip download/build).
 set -euo pipefail
@@ -12,7 +12,7 @@ W=$ROOT/work/smoke
 PORT=${SMOKE_PORT:-18080}
 export PATH="$ROOT/work/toolchain/bin:$PATH"
 IMAGES=("$@")
-[ ${#IMAGES[@]} -gt 0 ] || IMAGES=(docker.io/library/debian:trixie docker.io/library/ubuntu:24.04)
+[ ${#IMAGES[@]} -gt 0 ] || IMAGES=(docker.io/library/debian:trixie docker.io/library/ubuntu:rolling)
 
 if [ "${SMOKE_REUSE:-0}" != "1" ]; then
   rm -rf "$W"

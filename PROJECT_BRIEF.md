@@ -229,7 +229,7 @@ Mỗi Phase kết thúc bằng: cập nhật `docs/STATUS.md`, `docs/BACKLOG.md`
 ### Phase 2 — Implement & test local (không cloud)
 - Updater (resolve, diff, download, verify), packaging, index + by-hash, ký (khóa test tạm), publish tới **target local** (thư mục / rclone local remote).
 - Unit test retention với fixture: nhiều bản giữa hai lần poll, prerelease, draft, tag lạ, bản vá nhánh cũ, asset thiếu arch, checksum sai, upstream đổi nội dung cùng version.
-- Smoke test bằng Podman: `debian:trixie`, `ubuntu:24.04` (amd64; arm64 nếu có qemu-user-static) — `apt update && apt install glab gitleaks osv-scanner && <tool> --version`.
+- Smoke test bằng Podman: `debian:trixie`, `ubuntu:rolling` (Ubuntu bản mới nhất; đổi từ 24.04 theo yêu cầu người dùng 2026-12-07) (amd64; arm64 nếu có qemu-user-static) — `apt update && apt install glab gitleaks osv-scanner && <tool> --version`.
 - Pin version + SHA-256 của nfpm, slsa-verifier, rclone (`ci/toolchain.lock`); pin image CI bằng digest.
 
 ### Phase 3 — Provision & first publish ⛔ (từng bước tạo tài nguyên phải chắc chắn $0)
@@ -373,7 +373,7 @@ Thiếu → liệt kê trong báo cáo đầu session + lệnh cài gợi ý; ti
 
 ## 15. Tiêu chí hoàn thành dự án
 
-- [ ] `apt install glab gitleaks osv-scanner` chạy được trên Debian 13 và Ubuntu 24.04 (amd64; arm64 kiểm tra ít nhất bằng metadata/qemu).
+- [ ] `apt install glab gitleaks osv-scanner` chạy được trên Debian 13 và Ubuntu bản mới nhất (`ubuntu:rolling`) (amd64; arm64 kiểm tra ít nhất bằng metadata/qemu).
 - [ ] Repo chỉ chứa 3 bản stable mới nhất mỗi package; rollback `apt install <pkg>=<bản trước>` hoạt động.
 - [ ] Schedule 3 ngày chạy; lần không có thay đổi thoát sớm, không ghi R2.
 - [ ] Mọi gói đã qua verify SHA-256 (+ SLSA cho osv-scanner); test fail-closed pass.

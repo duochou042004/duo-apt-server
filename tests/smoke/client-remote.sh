@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Client test against the PUBLISHED repository (ARCHITECTURE §12), in throwaway Podman containers.
-# Usage: tests/smoke/client-remote.sh [image ...]   (default: debian:trixie ubuntu:24.04)
+# Usage: tests/smoke/client-remote.sh [image ...]   (default: debian:trixie ubuntu:rolling)
 #   REPO_URL (default: the r2.dev URL), EXPECT_FPR (default: primary fingerprint from README).
 #   SMOKE_ARM64=1 also runs debian:trixie as linux/arm64 under qemu-user-static.
 #   CONTAINER=docker to use Docker instead of Podman (GitHub Actions, ADR-006).
@@ -8,11 +8,12 @@ set -euo pipefail
 REPO_URL=${REPO_URL:-https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev}
 EXPECT_FPR=${EXPECT_FPR:-51EEBF678BE022FD727AD9DC5A4A644D537FC837}
 IMAGES=("$@")
-[ ${#IMAGES[@]} -gt 0 ] || IMAGES=(docker.io/library/debian:trixie docker.io/library/ubuntu:24.04)
+[ ${#IMAGES[@]} -gt 0 ] || IMAGES=(docker.io/library/debian:trixie docker.io/library/ubuntu:rolling)
 
 read -r -d '' CLIENT <<'EOF' || true
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
+. /etc/os-release; echo "OS: $PRETTY_NAME ($(dpkg --print-architecture))"
 apt-get update -qq >/dev/null
 apt-get install -y -qq ca-certificates curl gnupg >/dev/null
 install -d -m 0755 /etc/apt/keyrings

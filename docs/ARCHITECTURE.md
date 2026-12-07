@@ -265,7 +265,7 @@ docs/ ...
 
 ## 14. Kế hoạch triển khai
 
-- **Phase 2 (local):** code §7–9, test bất biến I1–I6 + fixtures (nhiều bản giữa 2 lần chạy, prerelease, draft, upcoming, tag lạ, bản vá nhánh cũ, thiếu arch, checksum sai, đổi nội dung cùng version, job bị ngắt giữa chừng), publish tới rclone local remote, smoke test Podman `debian:trixie` + `ubuntu:24.04`.
+- **Phase 2 (local):** code §7–9, test bất biến I1–I6 + fixtures (nhiều bản giữa 2 lần chạy, prerelease, draft, upcoming, tag lạ, bản vá nhánh cũ, thiếu arch, checksum sai, đổi nội dung cùng version, job bị ngắt giữa chừng), publish tới rclone local remote, smoke test Podman `debian:trixie` + `ubuntu:rolling` (trước 2026-12-07: `ubuntu:24.04`).
 - **Phase 3 ⛔:** khóa GPG → bật R2 + bucket + token → URL công khai (ADR-003) → project GitLab private + biến + protected `main` → manual pipeline → cài thử → tạo schedule.
 - **Phase 4:** README, runbook (thêm tool, gia hạn khóa, xử lý fail, kiểm tra free tier hằng tháng).
 

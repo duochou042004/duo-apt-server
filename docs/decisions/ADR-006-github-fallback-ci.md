@@ -36,3 +36,6 @@
 - **Commit sạch**: GitHub public chỉ nhận snapshot cây `main` (không lịch sử GitLab), tác giả `135544218+duochou042004@users.noreply.github.com`, qua `scripts/sync-github.sh` (cài hook `pre-push` chặn commit không phải noreply). Lịch sử đầy đủ chỉ ở GitLab private. **Không bao giờ `git push github main`.**
 - **Chỉ Bước A**: `.github/workflows/validate.yml` (yamllint, validate, plan fixtures, toolchain pin, 41 test) + `client-test.yml` (cài từ repo đã publish: trixie/noble trên `ubuntu-24.04` và `ubuntu-24.04-arm`; thủ công + hằng tuần). Không secret nào trên GitHub. Máy người dùng giữ nguyên (không dọn WakeMeOps/`/usr/local/bin`).
 - Bước B (publish dự phòng) làm khi quota GitLab thực sự gây vấn đề; khi đó trả lời câu hỏi 3.
+
+## Cập nhật 2026-12-07
+- `client-test` (và `tests/smoke/{client-remote,smoke}.sh`) test Ubuntu bằng `ubuntu:rolling` (bản Ubuntu mới nhất, hiện 26.10) thay `ubuntu:24.04` (noble), theo yêu cầu người dùng. Runner GitHub (`ubuntu-24.04`, `ubuntu-24.04-arm`) giữ nguyên — chỉ là host chạy container.
