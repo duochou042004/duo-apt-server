@@ -20,4 +20,4 @@ Cập nhật: 2026-12-07 · Phase hiện tại: **4 XONG** (2026-12-07) — dự
   - Skill `free-tier-check` (chạy đầu mỗi tháng).
 
 ## Còn chờ người dùng
-- Chờ quyết định ADR-006 (GitHub public làm CI dự phòng + test client; 3 câu hỏi trong ADR). Ngoài ra không có việc chặn (handoff `HANDOFF-20261207-02.md`). Tùy chọn: dọn máy này theo README (còn WakeMeOps `glab 1.130.0-1~ops2deb`, `/usr/local/bin/gitleaks`); gia hạn subkey tháng 9/2028 (RUNBOOK §5).
+- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261207-03.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).

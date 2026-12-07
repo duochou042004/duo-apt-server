@@ -43,8 +43,9 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 - [ ] P4-d (tùy chọn, **không cần lúc này**) `GITHUB_TOKEN` fine-grained nếu rate limit GitHub lặp ≥ 2 lần (chưa gặp tới 2026-12-07) — thủ tục RUNBOOK §3.3.
 - [x] P4-e Review độc lập README/RUNBOOK → `docs/evidence/review-phase4-20261207.md`, đã xử lý 12 phát hiện.
 
-## Đề xuất mới — chờ người dùng
-- [ ] G-1 ADR-006 GitHub public làm CI dự phòng + CI test client: người dùng trả lời 3 câu hỏi trong ADR (public lịch sử hay commit sạch; A hay A+B; secrets cho B). Xong khi ADR chuyển "Chấp nhận" hoặc "Bác bỏ".
+## ADR-006 — GitHub
+- [x] G-1 ADR-006 Bước A (2026-12-07): GitHub public snapshot + `validate`/`client-test` workflows, đều pass, $0 — `github-mirror-20261207.md`.
+- [ ] G-2 (hoãn) ADR-006 Bước B: publish dự phòng trên GitHub — chỉ khi quota GitLab gây vấn đề; cần token R2 thứ 2 + subkey xuất lại từ USB.
 
 ## Vận hành (định kỳ)
 - [ ] Đầu mỗi tháng: skill `free-tier-check`.
