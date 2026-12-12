@@ -50,5 +50,7 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 
 ## Vận hành (định kỳ)
 - [x] 2026-12-07 06:20 UTC kiểm vận hành: không pipeline mới, plan local no-op, 41 test OK (`env-check-20261207.md`). Lần kiểm kế: sau schedule 2026-12-10.
+- [x] 2026-12-12 kiểm schedule 2026-12-10: publish glab 1.136–1.138 đúng, client-test pass (`schedule-publish-20261212.md`).
+- [ ] Sau schedule 2026-12-13 (~04:10 UTC): kiểm lần xóa thật đầu tiên — pipeline success, `state/retirements.json` rỗng (hoặc chỉ còn mục mới), 6 `.deb` glab 1.133–1.135 trả 404, `Packages` không đổi, client-test pass.
 - [ ] Đầu mỗi tháng: skill `free-tier-check`.
 - [ ] Tháng 9/2028: gia hạn subkey (RUNBOOK §5), client tải lại khóa trước 2028-12-04.
