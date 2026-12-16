@@ -1,6 +1,6 @@
 # STATUS — duo-apt-server
 
-Cập nhật: 2026-12-15 · Phase hiện tại: **4 XONG** (2026-12-07) — dự án ở chế độ vận hành
+Cập nhật: 2026-12-16 · Phase hiện tại: **4 XONG** (2026-12-07) — dự án ở chế độ vận hành
 
 ## Tóm tắt
 - Phase 0–2 xong (local). Phase 3 xong 2026-12-06:
@@ -20,7 +20,8 @@ Cập nhật: 2026-12-15 · Phase hiện tại: **4 XONG** (2026-12-07) — dự
   - Skill `free-tier-check` (chạy đầu mỗi tháng).
 
 ## Còn chờ người dùng
-- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261215-01.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).
+- ADR-006 Bước A xong: GitHub public `duochou042004/duo-apt-server` (snapshot sạch, `scripts/sync-github.sh`), CI `validate` (41 test) + `client-test` (amd64+arm64) pass, $0. Bước B hoãn. Không có việc chặn (handoff `HANDOFF-20261216-01.md`). Máy này giữ nguyên theo ý người dùng (test client chạy trên CI GitHub). Gia hạn subkey tháng 9/2028 (RUNBOOK §5).
 - 2026-12-07: client test Ubuntu đổi sang `ubuntu:rolling` (hiện 26.10) theo yêu cầu người dùng; run 47786818059 pass amd64+arm64 (`client-test-rolling-20261207.md`).
 - 2026-12-12: schedule 2026-12-10 (pipeline 3178378989) **publish thật đầu tiên** — glab 1.136/1.137/1.138 thay 1.133–1.135; 12 object retired; client-test 48970678858 pass (`schedule-publish-20261212.md`). Lần 2026-12-13 sẽ xóa thật lần đầu các object đã retire → kiểm.
 - 2026-12-15: schedule 2026-12-13 (pipeline 3191352881) **xóa thật lần đầu** đúng 12 object đã retire (glab 1.133–1.135 + by-hash cũ → 404), index không đổi, `retirements.json` rỗng; client-test hằng tuần 49447838636 pass (`schedule-delete-20261215.md`). Upstream có glab 1.139.0 → schedule 2026-12-16 sẽ publish.
+- 2026-12-16: schedule 2026-12-16 (pipeline 3205616040) publish glab 1.139.0 + 1.140.0, retire 1.136/1.137 (10 object, xóa 2026-12-19); client-test 49785553790 pass (`schedule-publish-20261216.md`).
