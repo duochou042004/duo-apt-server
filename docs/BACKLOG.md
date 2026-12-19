@@ -53,6 +53,7 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 - [x] 2026-12-12 kiểm schedule 2026-12-10: publish glab 1.136–1.138 đúng, client-test pass (`schedule-publish-20261212.md`).
 - [x] 2026-12-15 kiểm lần xóa thật đầu tiên (schedule 2026-12-13) — đạt, `schedule-delete-20261215.md`. Tiêu chí cũ: — pipeline success, `state/retirements.json` rỗng (hoặc chỉ còn mục mới), 6 `.deb` glab 1.133–1.135 trả 404, `Packages` không đổi, client-test pass.
 - [x] 2026-12-16 kiểm schedule 2026-12-16: publish glab 1.139.0 + 1.140.0, retire 1.136/1.137, client-test pass (`schedule-publish-20261216.md`).
-- [ ] Sau schedule 2026-12-19 (~04:10 UTC): 10 object retire ngày 2026-12-16 đã xóa (`glab_1.136.0_*`, `glab_1.137.0_*` → 404), `retirements.json` không còn chúng, `Packages` đúng 3 bản/gói (có thể có publish mới nếu upstream ra bản).
+- [x] 2026-12-19 kiểm schedule 2026-12-19: xóa 10 object glab 1.136/1.137 (404), publish osv-scanner 2.8.0-1, retire 2.6.0-1, client-test pass (`schedule-publish-20261219.md`).
+- [ ] Sau schedule 2026-12-22 (~04:10 UTC): 8 object retire 2026-12-19 đã xóa (`osv-scanner_2.6.0-1_*` → 404), `retirements.json` không còn chúng, `Packages` đúng 3 bản/gói.
 - [ ] Đầu mỗi tháng: skill `free-tier-check`.
 - [ ] Tháng 9/2028: gia hạn subkey (RUNBOOK §5), client tải lại khóa trước 2028-12-04.
