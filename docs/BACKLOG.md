@@ -48,12 +48,19 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 - [x] G-3 (2026-12-07) Client test dùng `ubuntu:rolling` thay 24.04; run 47786818059 pass — `client-test-rolling-20261207.md`.
 - [ ] G-2 (hoãn) ADR-006 Bước B: publish dự phòng trên GitHub — chỉ khi quota GitLab gây vấn đề; cần token R2 thứ 2 + subkey xuất lại từ USB.
 
+## ADR-007 — pipx + rclone (bỏ WakeMeOps)
+- [x] A7-1 (2026-12-19) Updater hỗ trợ `architecture: all`, `digest_only`, `depends`/`extra_files`/`install_mode`; `tools.yaml` thêm rclone + pipx; 49 test; review độc lập (`review-adr007-20261219.md`).
+- [x] A7-2 (2026-12-19) Smoke Docker: trixie + ubuntu:rolling + nâng cấp từ pipx WakeMeOps (`smoke-adr007-20261219.md`).
+- [x] A7-3 (2026-12-19) Publish pipeline 3221607832 + client-test 50451767509 pass (`publish-adr007-20261219.md`).
+- [ ] A7-4 (người dùng tự làm trên máy) Chuyển khỏi WakeMeOps theo README: `apt install pipx` → `pipx reinstall-all` → gỡ nguồn WakeMeOps → hạ `glab`/`rclone` sang bản duo-apt (`--allow-downgrades`), trivy sang repo Aqua → `apt autoremove --purge`. Xong khi `apt-cache policy` không còn `ops2deb`.
+- [ ] A7-5 (tùy chọn, hoãn) Kiểm release attestation pipx (`gh release verify-asset`) trong CI — cần `gh` pin + token GitHub.
+
 ## Vận hành (định kỳ)
 - [x] 2026-12-07 06:20 UTC kiểm vận hành: không pipeline mới, plan local no-op, 41 test OK (`env-check-20261207.md`). Lần kiểm kế: sau schedule 2026-12-10.
 - [x] 2026-12-12 kiểm schedule 2026-12-10: publish glab 1.136–1.138 đúng, client-test pass (`schedule-publish-20261212.md`).
 - [x] 2026-12-15 kiểm lần xóa thật đầu tiên (schedule 2026-12-13) — đạt, `schedule-delete-20261215.md`. Tiêu chí cũ: — pipeline success, `state/retirements.json` rỗng (hoặc chỉ còn mục mới), 6 `.deb` glab 1.133–1.135 trả 404, `Packages` không đổi, client-test pass.
 - [x] 2026-12-16 kiểm schedule 2026-12-16: publish glab 1.139.0 + 1.140.0, retire 1.136/1.137, client-test pass (`schedule-publish-20261216.md`).
 - [x] 2026-12-19 kiểm schedule 2026-12-19: xóa 10 object glab 1.136/1.137 (404), publish osv-scanner 2.8.0-1, retire 2.6.0-1, client-test pass (`schedule-publish-20261219.md`).
-- [ ] Sau schedule 2026-12-22 (~04:10 UTC): 8 object retire 2026-12-19 đã xóa (`osv-scanner_2.6.0-1_*` → 404), `retirements.json` không còn chúng, `Packages` đúng 3 bản/gói.
+- [ ] Sau schedule 2026-12-22 (~04:10 UTC): 14 object retire 2026-12-19 đã xóa (`osv-scanner_2.6.0-1_*` → 404 + 12 by-hash), `retirements.json` không còn chúng, `Packages` đúng 3 bản/gói cho 5 gói (pipx ra bản dày → có thể có publish mới).
 - [ ] Đầu mỗi tháng: skill `free-tier-check`.
 - [ ] Tháng 9/2028: gia hạn subkey (RUNBOOK §5), client tải lại khóa trước 2028-12-04.
