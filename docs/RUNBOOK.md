@@ -240,6 +240,32 @@ CI vẫn ký được tới 2028-12-04. Trước hạn đó phải tạo **khóa
 
 - Repo: `https://github.com/duochou042004/duo-apt-server` (public, chỉ snapshot). Đồng bộ sau khi push GitLab: `scripts/sync-github.sh` (một commit snapshot mới, tác giả noreply). **Không** `git push github main` — hook `pre-push` sẽ chặn, nhưng đừng thử vượt.
 - Test client trên CI GitHub (không đụng máy local): `gh workflow run client-test.yml -R duochou042004/duo-apt-server` → `gh run watch -R duochou042004/duo-apt-server`. Chạy sau mỗi lần publish có thay đổi.
-- `validate.yml` chạy khi sync (push `main`) — 41 test với toolchain pin.
+- `validate.yml` chạy khi sync (push `main`) — 49 test với toolchain pin.
 - Schedule hằng tuần của `client-test` tự tắt sau 60 ngày không có hoạt động repo: `gh workflow enable client-test.yml -R duochou042004/duo-apt-server`.
 - Không có secret nào trên GitHub. Publish dự phòng (Bước B) chưa làm — xem ADR-006.
+
+## 10. Chuyển dự án sang máy mới (hoặc dùng thêm máy)
+
+Không có gì phải copy từ máy cũ. Toàn bộ trạng thái nằm trong repo GitLab: brief, handoff, STATUS/BACKLOG, evidence và skill trong `.claude/skills/`. Pipeline chạy trên GitLab, repo apt nằm trên R2. Khóa ký chỉ ở biến CI và USB offline; token R2 chỉ ở biến CI. Máy local **không** giữ secret nào. Schedule vẫn chạy khi mọi máy đều tắt.
+
+1. **Trên máy cũ** (nếu còn dùng được): `git status --short` phải sạch, và `git log origin/main..main` phải rỗng (mọi thứ đã push).
+2. **Cài công cụ** (brief §11; người dùng tự chạy, Claude không `sudo`):
+   ```bash
+   sudo apt install git python3-venv python3-yaml curl jq apt-utils dpkg-dev gnupg gpgv sqv xz-utils shellcheck yamllint qemu-user-static
+   ```
+   Thêm Docker (hoặc Podman) và `gh` theo cách cài chính thức. `glab` có thể cài từ chính duo-apt (README).
+3. **Đăng nhập + git:** `glab auth login`, `gh auth login`; đặt `git config --global user.name` / `user.email` giống máy cũ (email chỉ xuất hiện trong lịch sử GitLab private).
+4. **Clone từ GitLab** (nguồn sự thật). **Không** clone từ GitHub: GitHub chỉ có commit snapshot, không có lịch sử.
+   ```bash
+   git clone https://gitlab.com/duochou042004/duo-apt-server.git ~/Projects/duo-apt-server
+   ```
+   Không cần thêm remote `github` bằng tay: `scripts/sync-github.sh` tự thêm remote và cài hook `pre-push` chặn đẩy lịch sử.
+5. **Claude Code:** kết nối Cloudflare MCP (skill `free-tier-check` dùng nó, chỉ đọc). Bộ nhớ hội thoại của Claude **không** cần mang theo (harness chỉ dựa vào file).
+6. **Toolchain test local** (gitignored, không cần sudo):
+   ```bash
+   SKIP_APT=1 scripts/install-toolchain.sh work/toolchain/bin && python3 -m unittest discover -s tests
+   ```
+   Kỳ vọng: toàn bộ test OK, không skip.
+7. **Goal prompt:** dùng prompt in ở cuối handoff mới nhất (`docs/handoff/`). Nếu máy mới khác đường dẫn hoặc khác hệ điều hành, chỉ sửa dòng đầu (`You are Claude Code working in <đường dẫn> on <OS>.`).
+
+**Dùng song song nhiều máy:** mỗi lần chỉ chạy một session trên một máy. Chạy `git pull` trước khi bắt đầu, và commit + push + `scripts/sync-github.sh` trước khi rời máy. Nếu hai máy cùng sync GitHub, snapshot sau sẽ chứa đúng cây `main` lúc đó (không mất gì), nhưng commit chồng nhau trên GitLab phải gộp bằng tay; không bao giờ force-push `main`.

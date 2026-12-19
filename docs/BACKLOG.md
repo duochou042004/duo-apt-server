@@ -63,4 +63,5 @@ Theo `PROJECT_BRIEF.md` §9 (README, runbook, free-tier check). **Người dùng
 - [x] 2026-12-19 kiểm schedule 2026-12-19: xóa 10 object glab 1.136/1.137 (404), publish osv-scanner 2.8.0-1, retire 2.6.0-1, client-test pass (`schedule-publish-20261219.md`).
 - [ ] Sau schedule 2026-12-22 (~04:10 UTC): 14 object retire 2026-12-19 đã xóa (`osv-scanner_2.6.0-1_*` → 404 + 12 by-hash), `retirements.json` không còn chúng, `Packages` đúng 3 bản/gói cho 5 gói (pipx ra bản dày → có thể có publish mới).
 - [ ] Đầu mỗi tháng: skill `free-tier-check`.
+- [x] 2026-12-19 RUNBOOK §10: quy trình chuyển dự án sang máy mới.
 - [ ] Tháng 9/2028: gia hạn subkey (RUNBOOK §5), client tải lại khóa trước 2028-12-04.
