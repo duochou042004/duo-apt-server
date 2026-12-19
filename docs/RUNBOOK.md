@@ -65,6 +65,7 @@ Tool lỗi **giữ nguyên các bản đang publish**; client không bị ảnh 
 | lỗi từ `slsa-verifier verify-artifact` (osv-scanner) | Provenance không khớp | Như trên — không bỏ qua |
 | `control fields … != expected …` (glab) | `.deb` upstream có Package/Version/Architecture lạ | Kiểm `.deb` upstream; không sửa nội dung (pass-through). Hỏi người dùng |
 | `… already exists remotely with different content (I1/I6) — not overwriting` | Upstream thay file của bản đã publish (hoặc build không tái lập) | Không ghi đè (bất biến I1). Ghi lại, hỏi người dùng; nếu thật sự cần, quyết định bằng ADR (vd tăng `revision` cho tool repackage) |
+| `release is not immutable (digest_only)`, `no sha256 API digest (digest_only)` (pipx) | Upstream bỏ immutable release / API không trả digest | **Không bỏ qua.** Kiểm release upstream; nếu upstream đổi hẳn cách phát hành → ADR mới (ADR-007) |
 | HTTP 403/429 từ `api.github.com` | Rate limit 60 req/h/IP của shared runner | Tự hồi phục lần sau. Lặp ≥ 2 lần liên tiếp → §3.3 |
 
 ### 3.2 Exit khác 0/3 — FATAL hoặc lệnh hỏng (không publish gì, hoặc dừng giữa chừng)
@@ -97,8 +98,8 @@ Job không chạy/không bắt đầu với thông báo hết compute minutes. *
 ## 4. Thêm tool mới
 
 1. Kiểm upstream (GitHub/GitLab Releases): có bản Linux `amd64` + `arm64`, có file checksums SHA-256 trong cùng release; tag dạng `vX.Y.Z`. Có `.deb` chính thức với `Package/Version/Architecture` đúng → `strategy: passthrough`; nếu chỉ có binary/tarball → `repackage` (nFPM).
-2. Không có checksum → **không thêm** (fail closed là yêu cầu cứng).
-3. Thêm mục vào `tools.yaml` theo mẫu các tool hiện có (brief §6): `name`, `source` (`{type: github, repo: o/r}` hoặc `{type: gitlab, project: g/p}`), `strategy`, `asset` (có `{version}`, `{arch}`), `arch_map`, `checksums`, `homepage`; với repackage thêm `binary_in_archive` (nếu là tarball), `install_as: /usr/bin/<tên>`, `revision: 1`, `summary`, `license`; có SLSA thì thêm `provenance`.
+2. Không có checksum → **không thêm** (fail closed là yêu cầu cứng). Ngoại lệ duy nhất (ADR-007): release GitHub **immutable** có API digest SHA-256 → `digest_only: true` (như pipx).
+3. Thêm mục vào `tools.yaml` theo mẫu các tool hiện có (brief §6): `name`, `source` (`{type: github, repo: o/r}` hoặc `{type: gitlab, project: g/p}`), `strategy`, `asset` (có `{version}`, `{arch}`), `arch_map`, `checksums`, `homepage`; với repackage thêm `binary_in_archive` (nếu là tarball), `install_as: /usr/bin/<tên>`, `revision: 1`, `summary`, `license`; có SLSA thì thêm `provenance`. Gói độc lập kiến trúc (script/zipapp): `architecture: all` (không `arch_map`/`{arch}`); thêm file phụ (launcher) bằng `extra_files` (file trong `packaging/`), `depends`, `install_mode` — mẫu: mục `pipx`. Đổi file trong `packaging/` của tool đã publish → tăng `revision`.
 4. Kiểm offline + plan local (không ghi gì):
    ```bash
    python3 scripts/updater.py validate tools.yaml && python3 -m unittest discover -s tests

@@ -1,6 +1,6 @@
 # duo-apt-server
 
-APT repository cá nhân, tự động cập nhật `glab`, `gitleaks`, `osv-scanner` — giữ **3 bản stable mới nhất** mỗi gói, `amd64` + `arm64`, ký GPG, lưu trên Cloudflare R2, chi phí $0. Pipeline GitLab CI chạy theo lịch 3 ngày/lần (`17 3 */3 * *` UTC) và chạy tay khi cần.
+APT repository cá nhân, tự động cập nhật `glab`, `gitleaks`, `osv-scanner`, `rclone`, `pipx` — giữ **3 bản stable mới nhất** mỗi gói, `amd64` + `arm64`, ký GPG, lưu trên Cloudflare R2, chi phí $0. Pipeline GitLab CI chạy theo lịch 3 ngày/lần (`17 3 */3 * *` UTC) và chạy tay khi cần.
 
 - URL repo: `https://pub-5a5f631b04af4b0686866d0ba0481674.r2.dev` (suite `stable`, component `main`)
 - Thiết kế: [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Vận hành: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
@@ -54,8 +54,10 @@ EOF
 Cài:
 
 ```bash
-sudo apt update && sudo apt install glab gitleaks osv-scanner
+sudo apt update && sudo apt install glab gitleaks osv-scanner rclone pipx
 ```
+
+(Cài gói nào tùy nhu cầu.) `pipx` chạy bằng `python3` của Debian (cần Python ≥ 3.11 — Debian 13 có 3.13), gói `all` dùng chung cho amd64/arm64; `rclone` là `.deb` chính thức của upstream.
 
 Từ đó `sudo apt update && sudo apt upgrade` sẽ lấy bản mới (repo cập nhật tối đa ~3 ngày sau upstream).
 
@@ -83,7 +85,7 @@ Kết quả mong đợi: chỉ còn `/usr/bin/gitleaks`, `/usr/bin/osv-scanner`.
 
 ### Gỡ nguồn WakeMeOps
 
-WakeMeOps cung cấp `glab` bản `…-1~ops2deb` (trễ nhiều bản). Nếu giữ cả hai nguồn, apt sẽ chọn bản có version cao hơn — dễ lẫn. Gỡ nguồn và keyring của WakeMeOps (đường dẫn theo cách cài mặc định của họ; kiểm bằng `grep -ril wakemeops /etc/apt/`):
+WakeMeOps cung cấp `glab`, `pipx`, `rclone` bản `…-1~ops2deb` (trễ nhiều bản; `pipx` của họ kéo theo Python riêng `python3.11-build-standalone`). **Nếu đang dùng pipx từ WakeMeOps, làm mục "Chuyển pipx từ WakeMeOps" bên dưới trước.** Nếu giữ cả hai nguồn, apt sẽ chọn bản có version cao hơn — dễ lẫn. Gỡ nguồn và keyring của WakeMeOps (đường dẫn theo cách cài mặc định của họ; kiểm bằng `grep -ril wakemeops /etc/apt/`):
 
 ```bash
 grep -ril wakemeops /etc/apt/
@@ -94,16 +96,22 @@ sudo rm -f /etc/apt/sources.list.d/wakemeops.sources /etc/apt/sources.list.d/wak
 ```
 
 ```bash
-sudo apt update && sudo apt install glab && apt-cache policy glab
+sudo apt update && apt-cache policy glab rclone pipx
 ```
 
-`apt-cache policy glab` phải chỉ còn nguồn `pub-5a5f…r2.dev`.
+Mỗi gói phải chỉ còn nguồn `pub-5a5f…r2.dev` (và `/var/lib/dpkg/status` cho bản đang cài). Bản `~ops2deb` đang cài **cao hơn** bản duo-apt cùng upstream (vd `rclone 1.76.1-2~ops2deb` > `1.76.1`) nên apt không tự thay — hạ một lần sang bản duo-apt (thay số bằng bản `apt-cache policy` vừa in):
 
-Nếu bạn còn dùng gói khác từ WakeMeOps và muốn giữ nguồn đó: **phải pin**. Khi cùng bản upstream, apt coi `1.134.0-1~ops2deb` (WakeMeOps) mới hơn `1.134.0` (duo-apt), nên không thể dựa vào số version. Pin ưu tiên duo-apt cho 3 gói (900 > 500 mặc định, không tự hạ cấp):
+```bash
+sudo apt install --allow-downgrades glab=1.140.0 rclone=1.76.1
+```
+
+`trivy` (nếu có): dùng repo chính thức của Aqua (`trivy.list`) thay WakeMeOps — cùng cách hạ: `sudo apt install --allow-downgrades trivy=<bản Aqua>`.
+
+Nếu bạn còn dùng gói khác từ WakeMeOps và muốn giữ nguồn đó: **phải pin**. Khi cùng bản upstream, apt coi `1.134.0-1~ops2deb` (WakeMeOps) mới hơn `1.134.0` (duo-apt), nên không thể dựa vào số version. Pin ưu tiên duo-apt cho các gói này (900 > 500 mặc định, không tự hạ cấp):
 
 ```bash
 sudo tee /etc/apt/preferences.d/duo-apt.pref >/dev/null <<'EOF'
-Package: glab gitleaks osv-scanner
+Package: glab gitleaks osv-scanner rclone pipx
 Pin: origin pub-5a5f631b04af4b0686866d0ba0481674.r2.dev
 Pin-Priority: 900
 EOF
@@ -114,6 +122,34 @@ sudo apt update && apt-cache policy glab
 ```
 
 Dòng `Candidate:` phải là bản từ `pub-5a5f…r2.dev`. Nếu đang cài bản `~ops2deb` cao hơn, hạ một lần: `sudo apt install --allow-downgrades glab=<bản duo-apt>`.
+
+### Chuyển pipx từ WakeMeOps
+
+Gói pipx của duo-apt (`<bản>-1`, luôn cao hơn `…~ops2deb` cùng bản) thay thẳng gói WakeMeOps qua `apt upgrade`. Nhưng các app đã cài bằng pipx cũ có venv trỏ vào Python riêng của WakeMeOps (`/usr/lib/python-build-standalone/3.11`) — phải tạo lại venv bằng Python của Debian **trước** khi gỡ Python đó. Kiểm:
+
+```bash
+for v in ~/.local/share/pipx/venvs/*/; do echo "$v -> $(readlink -f "$v/bin/python")"; done
+```
+
+Sau khi đã khai báo nguồn duo-apt:
+
+```bash
+sudo apt update && sudo apt install pipx && pipx --version && dpkg-query -W pipx
+```
+
+Bản phải là `…-1` (không còn `~ops2deb`). Tạo lại mọi venv bằng `/usr/bin/python3` (giữ nguyên danh sách app):
+
+```bash
+pipx reinstall-all
+```
+
+Kiểm lại vòng lặp `readlink` ở trên: mọi venv phải trỏ vào `/usr/bin/python3.x`. Rồi mới gỡ Python riêng của WakeMeOps:
+
+```bash
+sudo apt autoremove --purge
+```
+
+(Đã diễn tập trong container trixie: `tests/smoke/smoke.sh` với `SMOKE_WAKEMEOPS_DIR`.)
 
 ## Rollback về bản trước
 
@@ -142,5 +178,5 @@ Subkey ký hết hạn **2028-12-04** và sẽ được gia hạn trước đó 
 ## Gỡ hoàn toàn
 
 ```bash
-sudo apt remove glab gitleaks osv-scanner && sudo rm -f /etc/apt/sources.list.d/duo-apt.sources /etc/apt/keyrings/duo-apt.asc && sudo apt update
+sudo apt remove glab gitleaks osv-scanner rclone pipx && sudo rm -f /etc/apt/sources.list.d/duo-apt.sources /etc/apt/keyrings/duo-apt.asc && sudo apt update
 ```

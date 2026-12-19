@@ -50,3 +50,27 @@ tools:
     summary: Vulnerability scanner using the OSV database
     homepage: https://github.com/google/osv-scanner
     license: Apache-2.0
+
+  - name: rclone
+    source: {type: github, repo: rclone/rclone}
+    strategy: passthrough          # official .deb, unmodified (Version = upstream, ADR-007)
+    asset: "rclone-v{version}-linux-{arch}.deb"
+    arch_map: {amd64: amd64, arm64: arm64}
+    checksums: "SHA256SUMS"
+    homepage: https://rclone.org
+
+  - name: pipx
+    source: {type: github, repo: pypa/pipx}
+    strategy: repackage
+    architecture: all              # one pipx_<ver>-1_all.deb, listed for every arch (ADR-007)
+    asset: "pipx.pyz"              # zipapp with its Python deps bundled; runs on Debian's python3
+    digest_only: true              # no upstream checksums file: GitHub API digest + immutable release
+    install_as: /usr/lib/pipx/pipx.pyz
+    install_mode: 0644
+    extra_files:
+      - {src: packaging/pipx/pipx, dst: /usr/bin/pipx, mode: 0755}
+    depends: ["python3 (>= 3.11)", "python3-venv"]
+    revision: 1                    # bump when packaging/pipx/pipx changes
+    summary: Install and run Python applications in isolated environments
+    homepage: https://github.com/pypa/pipx
+    license: MIT

@@ -301,3 +301,11 @@ Bổ sung/làm rõ so với §5–§9 (code là `scripts/updater.py`, `scripts/p
 - Chi phí đo thật (`free-tier-check-20261207.md`): no-op ~15 s, publish 18 gói 137 s → ~5–10 phút/tháng (thấp hơn ước lượng §10). Quota 400 phút là của **namespace** (dùng chung project khác).
 - WakeMeOps song song: phải pin (`Pin-Priority: 900`) vì `X-1~ops2deb` > `X` (review #9).
 - Thay subkey khi lộ cần ký lại `InRelease`/`Release.gpg` thủ công (RUNBOOK §6) vì `plan` kiểm chữ ký index đang publish và `duo-apt.asc` chỉ upload khi index đổi.
+
+## 18. Ghi chú ADR-007 — pipx + rclone (2026-12-19)
+
+- Repo có 5 gói: glab, rclone (passthrough `.deb` chính thức), gitleaks, osv-scanner, pipx (repackage). Chi tiết + lý do: `docs/decisions/ADR-007-pipx-rclone.md`.
+- **`architecture: all`** (`tools.yaml`): build 1 object `pool/main/<p>/<pkg>/<pkg>_<ver>-<rev>_all.deb`, stanza có mặt trong **mọi** `binary-<arch>/Packages` (gom lại từ mọi index cũ ở bước index). Retention/retire/xóa theo `Filename` → 1 object, không đổi I1–I6.
+- **`digest_only: true`** (chỉ GitHub): không có file checksum upstream → SHA-256 phải khớp API digest (bắt buộc) và release phải `immutable`; thiếu → fail closed (ADR-002). Kiểm ở cả plan (`build_item`) lẫn build (`verify_asset`).
+- Trường repackage tùy chọn: `install_mode`, `depends`, `extra_files` (`src` trong `packaging/`). pipx: `/usr/lib/pipx/pipx.pyz` + launcher `/usr/bin/pipx` → `/usr/bin/python3`; `Depends: python3 (>= 3.11), python3-venv`.
+- Test cũ chạy trên bộ 3 tool gốc (`helpers.load_cfg()` mặc định `CORE`); test ADR-007 dùng `tools.yaml` đầy đủ. Smoke test chọn Podman hoặc Docker (`CONTAINER`), có kịch bản nâng cấp từ pipx WakeMeOps (`SMOKE_WAKEMEOPS_DIR`).

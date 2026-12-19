@@ -30,10 +30,15 @@ Architectures: amd64 arm64
 Signed-By: /etc/apt/keyrings/duo-apt.asc
 SRC
 apt-get update 2>&1 | grep -E 'duo|r2.dev|Err|W:' || true
-apt-get install -y -qq glab gitleaks osv-scanner >/dev/null
+apt-get install -y -qq glab gitleaks osv-scanner rclone pipx >/dev/null
 glab --version | sed -n 1p
 gitleaks version
 osv-scanner --version | sed -n 1p
+rclone version | sed -n 1p
+echo "pipx $(pipx --version) (deb $(dpkg-query -W -f='${Version} ${Architecture}' pipx))"
+pipx install -q pycowsay >/dev/null && /root/.local/bin/pycowsay 'duo-apt pipx OK' | tail -3
+py=$(readlink -f /root/.local/share/pipx/venvs/pycowsay/bin/python); echo "pipx venv python: $py"
+case $py in /usr/bin/python3*) ;; *) echo "pipx venv not on Debian/Ubuntu python3" >&2; exit 1 ;; esac
 apt-cache policy glab | sed -n '1,8p'
 prev=$(apt-cache madison glab | awk '{print $3}' | sed -n 2p)
 apt-get install -y -qq --allow-downgrades "glab=$prev" >/dev/null

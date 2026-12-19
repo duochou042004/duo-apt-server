@@ -95,6 +95,34 @@ class VersionAndDeb822Tests(unittest.TestCase):
 
 
 class ConfigTests(unittest.TestCase):
+    def test_full_config_adr007_rules(self):
+        base = load_cfg(None)
+        self.assertEqual(U.validate_config(base), [])
+        names = [t["name"] for t in base["tools"]]
+        i_pipx, i_rclone = names.index("pipx"), names.index("rclone")
+        cases = [
+            (lambda c: c["tools"][i_pipx].update(checksums="x"), "do not combine"),
+            (lambda c: c["tools"][i_pipx].update(digest_only="yes"), "digest_only"),
+            (lambda c: c["tools"][i_rclone].pop("checksums"), "checksums"),
+            (lambda c: c["tools"][i_pipx].update(architecture="any"), "only 'all'"),
+            (lambda c: c["tools"][i_pipx].update(arch_map={"amd64": "x", "arm64": "y"}), "takes no arch_map"),
+            (lambda c: c["tools"][i_pipx].update(install_mode=0o777), "install_mode"),
+            (lambda c: c["tools"][i_pipx].update(depends=["python3; rm -rf /"]), "depends"),
+            (lambda c: c["tools"][i_pipx]["extra_files"][0].update(src="../etc/passwd"), "src"),
+            (lambda c: c["tools"][i_pipx]["extra_files"][0].update(dst="/usr/lib/pipx/pipx.pyz"), "dst"),
+            (lambda c: c["tools"][i_pipx]["extra_files"][0].update(mode=0o4755), "mode"),
+            (lambda c: c["tools"][0].update(digest_only=True), "only for github"),
+            (lambda c: c["tools"][i_pipx].update(depends=["python3\n"]), "depends"),
+            (lambda c: c["tools"][i_pipx]["extra_files"][0].update(dst="/usr//bin/pipx"), "dst"),
+            (lambda c: c["tools"][i_pipx].update(install_as="/usr/lib/../../etc/x"), "install_as"),
+            (lambda c: c["tools"][i_rclone].update(depends=["python3"]), "not used by passthrough"),
+        ]
+        for mutate, needle in cases:
+            c = copy.deepcopy(base)
+            mutate(c)
+            errs = U.validate_config(c)
+            self.assertTrue(any(needle in e for e in errs), (needle, errs))
+
     def test_repo_config_valid(self):
         self.assertEqual(U.validate_config(load_cfg()), [])
 
@@ -208,6 +236,41 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(self.plan(state_with(self.cfg, items, ret))["mode"], "noop")
 
 
+class ArchAllPlanTests(unittest.TestCase):  # ADR-007
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.up = FakeUpstream(Path(self.tmp.name))
+        self.cfg = load_cfg(("pipx", "rclone"))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_arch_all_built_once_and_noop_when_listed(self):
+        self.up.standard({"pipx": ["1.21.0", "1.21.1"], "rclone": ["1.70.0"]})
+        p = U.make_plan(self.cfg, empty_state(self.cfg), self.up.fixtures, NOW, False)
+        b = p["tools"]["pipx"]["build"]
+        self.assertEqual([(x["deb_version"], x["arch"], x["filename"]) for x in b],
+                         [("1.21.0-1", "all", "pool/main/p/pipx/pipx_1.21.0-1_all.deb"),
+                          ("1.21.1-1", "all", "pool/main/p/pipx/pipx_1.21.1-1_all.deb")])
+        self.assertIsNone(b[0]["checksums_url"])
+        self.assertEqual(len(p["tools"]["rclone"]["build"]), 2)
+        st = empty_state(self.cfg)
+        for arch in ("amd64", "arm64"):
+            st["packages"][arch] = "".join(stanza("pipx", v, "all") + "\n" for v in ("1.21.0-1", "1.21.1-1")) + \
+                "".join(stanza("rclone", "1.70.0", arch) + "\n" for _ in [0])
+        self.assertEqual(U.make_plan(self.cfg, st, self.up.fixtures, NOW, False)["mode"], "noop")
+
+    def test_digest_only_plan_rules(self):
+        self.up.add("pipx", "1.21.0", immutable=False)
+        self.up.standard({"rclone": ["1.70.0"]})
+        p = U.make_plan(self.cfg, empty_state(self.cfg), self.up.fixtures, NOW, False)
+        self.assertIn("not immutable", p["tools"]["pipx"]["error"])
+        self.up.add("pipx", "1.21.0", no_digest=True)
+        p = U.make_plan(self.cfg, empty_state(self.cfg), self.up.fixtures, NOW, False)
+        self.assertIn("no sha256 API digest", p["tools"]["pipx"]["error"])
+        self.assertEqual(p["tools"]["rclone"]["status"], "ok")
+
+
 class VerifyTests(unittest.TestCase):
     item = {"asset": "t_1.0.0_linux_amd64.tar.gz", "checksums": "sums.txt", "digest": None}
 
@@ -221,6 +284,16 @@ class VerifyTests(unittest.TestCase):
             U.verify_asset(self.item, data, {"other": U.sha256(data)})
         with self.assertRaisesRegex(U.ToolError, "API digest"):
             U.verify_asset(dict(self.item, digest="sha256:" + "0" * 64), data, good)
+
+    def test_digest_only_rules(self):
+        data = b"zipapp"
+        item = {"asset": "pipx.pyz", "checksums": None, "digest": "sha256:" + U.sha256(data)}
+        U.verify_asset(item, data, None)
+        with self.assertRaisesRegex(U.ToolError, "mismatch with API digest"):
+            U.verify_asset(item, b"tampered", None)
+        for bad in (None, "", "sha1:" + "a" * 40, "sha256:XYZ"):
+            with self.assertRaisesRegex(U.ToolError, "no sha256 API digest"):
+                U.verify_asset(dict(item, digest=bad), data, None)
 
     def test_checksum_file_parsing(self):
         h = "a" * 64

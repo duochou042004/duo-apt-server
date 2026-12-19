@@ -32,8 +32,16 @@ def have(*cmds: str) -> bool:
     return all(shutil.which(c, path=path) for c in cmds)
 
 
-def load_cfg() -> dict:
-    return updater.load_config(ROOT / "tools.yaml")
+CORE = ("glab", "gitleaks", "osv-scanner")  # tools the original tests were written for
+
+
+def load_cfg(only: tuple[str, ...] | None = CORE) -> dict:
+    """tools.yaml; by default restricted to CORE so older tests keep exact expectations.
+    only=None -> every tool (pipx, rclone included, ADR-007)."""
+    cfg = updater.load_config(ROOT / "tools.yaml")
+    if only is not None:
+        cfg["tools"] = [t for t in cfg["tools"] if t["name"] in only]
+    return cfg
 
 
 def sha(b: bytes) -> str:
@@ -55,24 +63,25 @@ class FakeUpstream:
         self.fixtures = root / "fixtures"
         self.assets.mkdir(parents=True, exist_ok=True)
         self.fixtures.mkdir(parents=True, exist_ok=True)
-        self.releases: dict[str, list[dict]] = {"glab": [], "gitleaks": [], "osv-scanner": []}
+        self.releases: dict[str, list[dict]] = {"glab": [], "gitleaks": [], "osv-scanner": [], "rclone": [],
+                                                "pipx": []}
         self.salt: dict[tuple, str] = {}   # (tool, version, arch) -> content salt (same-version change)
 
     def url(self, p: Path) -> str:
         return p.resolve().as_uri()
 
     # -- asset builders -------------------------------------------------------------
-    def _glab_deb(self, version: str, arch: str, out: Path, salt: str) -> None:
-        d = self.root / "work" / f"glab-{version}-{arch}"
+    def _glab_deb(self, version: str, arch: str, out: Path, salt: str, pkg: str = "glab") -> None:
+        d = self.root / "work" / f"{pkg}-{version}-{arch}"
         if d.exists():
             shutil.rmtree(d)
         (d / "DEBIAN").mkdir(parents=True)
         (d / "usr" / "bin").mkdir(parents=True)
         (d / "DEBIAN" / "control").write_text(
-            f"Package: glab\nVersion: {version}\nSection: \nPriority: optional\nArchitecture: {arch}\n"
-            "Maintainer: Test <t@example.invalid>\nDescription: fake glab\n")
-        b = d / "usr" / "bin" / "glab"
-        b.write_bytes(script("glab", version, arch, salt))
+            f"Package: {pkg}\nVersion: {version}\nSection: \nPriority: optional\nArchitecture: {arch}\n"
+            f"Maintainer: Test <t@example.invalid>\nDescription: fake {pkg}\n")
+        b = d / "usr" / "bin" / pkg
+        b.write_bytes(script(pkg, version, arch, salt))
         b.chmod(0o755)
         env = dict(os.environ, SOURCE_DATE_EPOCH="1767225600")
         subprocess.run(["dpkg-deb", "--root-owner-group", "-Zgzip", "--build", str(d), str(out)],
@@ -90,19 +99,23 @@ class FakeUpstream:
 
     def add(self, tool: str, version: str, *, tag: str | None = None, day: int = 1, draft=False,
             prerelease=False, upcoming=False, archs=("amd64", "arm64"), bad_checksum_arch=None,
-            omit_from_checksums=None, bad_digest=False) -> None:
-        tag = tag if tag is not None else f"v{version}"
+            omit_from_checksums=None, bad_digest=False, immutable=True, no_digest=False) -> None:
+        tag = tag if tag is not None else (version if tool == "pipx" else f"v{version}")
         rdir = self.assets / tool / tag
         rdir.mkdir(parents=True, exist_ok=True)
-        cfg = {t["name"]: t for t in load_cfg()["tools"]}[tool]
+        cfg = {t["name"]: t for t in load_cfg(None)["tools"]}[tool]
         sums, assets = [], {}
+        if cfg.get("architecture") == "all":
+            archs = ("all",)
         for arch in archs:
-            up = cfg["arch_map"][arch]
+            up = "all" if arch == "all" else cfg["arch_map"][arch]
             name = cfg["asset"].format(version=version, arch=up)
             p = rdir / name
             salt = self.salt.get((tool, version, arch), "")
-            if tool == "glab":
-                self._glab_deb(version, arch, p, salt)
+            if tool in ("glab", "rclone"):
+                self._glab_deb(version, arch, p, salt, pkg=tool)
+            elif tool == "pipx":
+                p.write_bytes(b"#!/usr/bin/env python3\nPK fake zipapp " + version.encode() + salt.encode() + b"\n")
             elif tool == "gitleaks":
                 p.write_bytes(self._tar(version, arch, salt))
             else:
@@ -112,12 +125,13 @@ class FakeUpstream:
                 h = "0" * 64
             if omit_from_checksums != arch:
                 sums.append(f"{h}  {name}\n")
-            digest = "sha256:" + ("1" * 64 if bad_digest else sha(p.read_bytes()))
+            digest = None if no_digest else "sha256:" + ("1" * 64 if bad_digest else sha(p.read_bytes()))
             assets[name] = (self.url(p), digest)
-        sname = cfg["checksums"].format(version=version, arch="")
-        sp = rdir / sname
-        sp.write_text("".join(sums) + f"{'f' * 64}  {tool}_other_file.txt\n")
-        assets[sname] = (self.url(sp), None)
+        if not cfg.get("digest_only"):
+            sname = cfg["checksums"].format(version=version, arch="")
+            sp = rdir / sname
+            sp.write_text("".join(sums) + f"{'f' * 64}  {tool}_other_file.txt\n")
+            assets[sname] = (self.url(sp), None)
         if tool == "osv-scanner":
             pp = rdir / "multiple.intoto.jsonl"
             pp.write_text('{"fake": "provenance"}\n')
@@ -128,8 +142,9 @@ class FakeUpstream:
                    "assets": {"links": [{"name": n, "direct_asset_url": u} for n, (u, _) in assets.items()]}}
         else:
             rel = {"tag_name": tag, "draft": draft, "prerelease": prerelease, "published_at": ts,
+                   "immutable": immutable,
                    "assets": [{"name": n, "browser_download_url": u, "digest": dg if n.endswith(
-                       ("tar.gz", "amd64", "arm64")) else None} for n, (u, dg) in assets.items()]}
+                       ("tar.gz", "amd64", "arm64", ".deb", ".pyz")) else None} for n, (u, dg) in assets.items()]}
         self.releases[tool] = [r for r in self.releases[tool] if r["tag_name"] != tag]
         self.releases[tool].insert(0, rel)  # API lists newest first (by date)
         self.write()

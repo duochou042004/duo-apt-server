@@ -1,0 +1,3 @@
+#!/bin/sh
+# duo-apt (ADR-007): run the upstream pipx zipapp with Debian's own python3 — no bundled Python.
+exec /usr/bin/python3 /usr/lib/pipx/pipx.pyz "$@"

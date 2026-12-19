@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from helpers import ROOT, SLSA_STUB, FakeUpstream, have, make_test_key, tool_env, updater
+from helpers import ROOT, SLSA_STUB, FakeUpstream, have, load_cfg, make_test_key, tool_env, updater
 
 U = updater
 T0 = dt.datetime(2026, 1, 10, 3, 17, tzinfo=dt.timezone.utc)
@@ -54,6 +54,8 @@ class E2E(unittest.TestCase):
         self.remote = self.root / "remote"
         self.remote.mkdir()
         self.up = FakeUpstream(self.root / "upstream")
+        self.core_cfg = self.root / "tools-core.yaml"  # older tests: glab/gitleaks/osv-scanner only
+        self.core_cfg.write_text(yaml.safe_dump(load_cfg()))
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -73,7 +75,7 @@ class E2E(unittest.TestCase):
         if bootstrap:
             e["BOOTSTRAP"] = "1"
         py = [sys.executable, str(ROOT / "scripts" / "updater.py")]
-        cfg = ["--config", str(config)] if config else []
+        cfg = ["--config", str(config or self.core_cfg)]
         r = subprocess.run(py + ["plan", "--state-url", self.remote.as_uri(), "--fixtures", str(self.up.fixtures),
                                  "--json", str(out / "plan.json")] + cfg, env=e, capture_output=True, text=True)
         res = {"plan": r.returncode, "log": r.stderr}
@@ -294,20 +296,23 @@ class E2E(unittest.TestCase):
         self.assert_consistent()
 
     def test_reproducible_nfpm_and_passthrough_bytes(self):
-        self.up.standard({"glab": ["1.0.0"], "gitleaks": ["8.0.0"], "osv-scanner": ["2.0.0"]})
+        self.up.standard({"glab": ["1.0.0"], "gitleaks": ["8.0.0"], "osv-scanner": ["2.0.0"], "rclone": ["1.70.0"],
+                          "pipx": ["1.21.0"]})
         hashes = []
         for n in (1, 2):
             out = self.root / f"out{n}"
             e = self.env(at(), BOOTSTRAP="1")
             py = [sys.executable, str(ROOT / "scripts" / "updater.py")]
             subprocess.run(py + ["plan", "--state-url", self.remote.as_uri(), "--fixtures", str(self.up.fixtures),
-                                 "--json", str(out / "plan.json")], env=e, check=True, capture_output=True)
+                                 "--json", str(out / "plan.json"), "--config", str(ROOT / "tools.yaml")],
+                           env=e, check=True, capture_output=True)
             subprocess.run(py + ["build", "--plan", str(out / "plan.json"), "--out", str(out)], env=e, check=True,
                            capture_output=True)
             hashes.append({str(p.relative_to(out)): hashlib.sha256(p.read_bytes()).hexdigest()
                            for p in out.rglob("*.deb")})
-        self.assertEqual(len(hashes[0]), 6)
+        self.assertEqual(len(hashes[0]), 9)  # 3 tools x 2 arch + rclone x 2 + pipx (all) x 1
         self.assertEqual(hashes[0], hashes[1])
+        self.assertIn("pool/main/p/pipx/pipx_1.21.0-1_all.deb", hashes[0])
         upstream = self.up.assets / "glab" / "v1.0.0" / "glab_1.0.0_linux_amd64.deb"
         self.assertEqual(hashes[0]["pool/main/g/glab/glab_1.0.0_amd64.deb"],
                          hashlib.sha256(upstream.read_bytes()).hexdigest())
@@ -341,8 +346,8 @@ class E2E(unittest.TestCase):
         self.assertEqual(self.pipeline(at(hours=1))["publish"], 0)
 
     # -- review Phase 2 (R1-R7, T1-T3) ---------------------------------------------------
-    def cfg_file(self, mutate) -> Path:
-        cfg = U.load_config(ROOT / "tools.yaml")
+    def cfg_file(self, mutate, only=("glab", "gitleaks", "osv-scanner")) -> Path:
+        cfg = load_cfg(only)
         mutate(cfg)
         p = self.root / "tools-test.yaml"
         p.write_text(yaml.safe_dump(cfg))
@@ -398,7 +403,8 @@ class E2E(unittest.TestCase):
         e = self.env(at(days=3))
         py = [sys.executable, str(ROOT / "scripts" / "updater.py")]
         subprocess.run(py + ["plan", "--state-url", self.remote.as_uri(), "--fixtures", str(self.up.fixtures),
-                             "--json", str(out / "plan.json")], env=e, check=True, capture_output=True)
+                             "--json", str(out / "plan.json"), "--config", str(self.core_cfg)],
+                       env=e, check=True, capture_output=True)
         subprocess.run(py + ["build", "--plan", str(out / "plan.json"), "--out", str(out)], env=e, check=True,
                        capture_output=True)
         live = self.remote / "dists/stable/InRelease"
@@ -438,6 +444,108 @@ class E2E(unittest.TestCase):
         self.assertFalse(keyfile.exists(), "File-variable copy removed after import")
         self.assertEqual(list(tmpdir.iterdir()), [], "GNUPGHOME/TMP cleaned up")
         self.assertIn(("glab", "1.3.0"), self.packages())
+
+
+
+    # -- ADR-007: rclone (passthrough, github) + pipx (Architecture: all, digest_only) -------------
+    def full_initial(self):
+        self.up.standard({"glab": ["1.0.0"], "gitleaks": ["8.0.0"], "osv-scanner": ["2.0.0"],
+                          "rclone": ["1.70.0", "1.71.0"], "pipx": ["1.20.0", "1.21.0", "1.21.1"]})
+        r = self.pipeline(at(), bootstrap=True, config=ROOT / "tools.yaml")
+        self.assertEqual((r["plan"], r["publish"]), (0, 0), r["log"])
+
+    def test_arch_all_listed_in_every_index_retired_once(self):
+        self.full_initial()
+        for arch in ("amd64", "arm64"):
+            pk = self.packages(arch)
+            self.assertTrue({("pipx", "1.20.0-1"), ("pipx", "1.21.0-1"), ("pipx", "1.21.1-1"),
+                             ("rclone", "1.70.0"), ("rclone", "1.71.0")} <= pk, arch)
+        self.assertEqual(len(list(self.remote.glob("pool/main/p/pipx/*.deb"))), 3)
+        self.assertEqual(sorted(p.name for p in self.remote.glob("pool/main/p/pipx/*")),
+                         [f"pipx_{v}-1_all.deb" for v in ("1.20.0", "1.21.0", "1.21.1")])
+        deb = self.remote / "pool/main/p/pipx/pipx_1.21.1-1_all.deb"
+        f = U.deb_fields(deb)
+        self.assertEqual((f["Architecture"], f["Depends"]), ("all", "python3 (>= 3.11), python3-venv"))
+        listing = subprocess.run(["dpkg-deb", "-c", str(deb)], capture_output=True, text=True, check=True).stdout
+        self.assertRegex(listing, r"-rw-r--r-- root/root .* \./usr/lib/pipx/pipx\.pyz")
+        self.assertRegex(listing, r"-rwxr-xr-x root/root .* \./usr/bin/pipx")
+        self.assert_consistent()
+        self.assert_adr001_equivalent()
+        snap = self.snapshot()
+        r = self.pipeline(at(hours=1), config=ROOT / "tools.yaml")  # no-op with arch-all present
+        self.assertNotIn("publish", r, r["log"])
+        self.assertEqual(self.snapshot(), snap)
+
+        self.up.add("pipx", "1.21.2", tag="1.21.2", day=22)
+        r = self.pipeline(at(days=3), config=ROOT / "tools.yaml")
+        self.assertEqual(r["publish"], 0, r["log"])
+        old = "pool/main/p/pipx/pipx_1.20.0-1_all.deb"
+        for arch in ("amd64", "arm64"):
+            self.assertEqual({v for p, v in self.packages(arch) if p == "pipx"}, {"1.21.0-1", "1.21.1-1", "1.21.2-1"})
+        self.assertIn(old, self.retirements())
+        self.assert_consistent()
+        self.assert_adr001_equivalent()
+        r = self.pipeline(at(days=4), config=ROOT / "tools.yaml")
+        self.assertEqual(r["publish"], 0, r["log"])
+        self.assertFalse((self.remote / old).exists())
+        self.assert_consistent()
+
+    def test_digest_only_fail_closed(self):
+        self.full_initial()
+        before = self.snapshot()
+        self.up.add("pipx", "1.22.0", tag="1.22.0", day=22, immutable=False)
+        r = self.pipeline(at(days=3), config=ROOT / "tools.yaml")
+        self.assertEqual(r["plan"], 3, r["log"])
+        self.assertIn("not immutable", r["log"])
+        self.up.add("pipx", "1.22.0", tag="1.22.0", day=22, no_digest=True)
+        r = self.pipeline(at(days=3), config=ROOT / "tools.yaml")
+        self.assertIn("no sha256 API digest", r["log"])
+        self.up.add("pipx", "1.22.0", tag="1.22.0", day=22, bad_digest=True)
+        r = self.pipeline(at(days=3), config=ROOT / "tools.yaml")
+        self.assertEqual(r.get("publish"), 3, r["log"])
+        self.assertIn("mismatch with API digest", r["log"])
+        snap = {k: v for k, v in self.snapshot().items() if k != "state/retirements.json"}
+        self.assertEqual(snap, {k: v for k, v in before.items() if k != "state/retirements.json"})
+
+    def test_arch_all_revision_bump_removal_and_crash(self):
+        self.full_initial()
+        before = (self.remote / "dists/stable/InRelease").read_bytes()
+        bump = self.cfg_file(lambda c: next(t for t in c["tools"] if t["name"] == "pipx").update(revision=2),
+                             only=None)
+        r = self.pipeline(at(days=3), config=bump, stop="D4")  # crash mid-publish: live index untouched
+        self.assertNotEqual(r["publish"], 0)
+        self.assertEqual((self.remote / "dists/stable/InRelease").read_bytes(), before)
+        self.assert_consistent(strict=False)
+        r = self.pipeline(at(days=3, hours=1), config=bump)  # rerun converges
+        self.assertEqual(r["publish"], 0, r["log"])
+        for arch in ("amd64", "arm64"):
+            self.assertEqual({v for p, v in self.packages(arch) if p == "pipx"}, {"1.20.0-2", "1.21.0-2", "1.21.1-2"})
+        ret = self.retirements()
+        self.assertEqual(sorted(k for k in ret if "/pipx/" in k),
+                         [f"pool/main/p/pipx/pipx_{v}-1_all.deb" for v in ("1.20.0", "1.21.0", "1.21.1")])
+        self.assert_consistent()
+        self.assert_adr001_equivalent()
+        gone = self.cfg_file(lambda c: c.update(tools=[t for t in c["tools"] if t["name"] != "pipx"]), only=None)
+        r = self.pipeline(at(days=5), config=gone)  # pipx removed from tools.yaml
+        self.assertEqual(r["publish"], 0, r["log"])
+        for arch in ("amd64", "arm64"):
+            self.assertFalse({p for p, _ in self.packages(arch)} & {"pipx"}, arch)
+        r = self.pipeline(at(days=7), config=gone)
+        self.assertEqual(r["publish"], 0, r["log"])
+        self.assertFalse(list(self.remote.glob("pool/main/p/pipx/*")))
+        self.assert_consistent()
+
+    def test_arch_all_restored_when_architecture_added_later(self):
+        self.up.standard({"glab": ["1.0.0"], "gitleaks": ["8.0.0"], "osv-scanner": ["2.0.0"], "rclone": ["1.70.0"],
+                          "pipx": ["1.21.0"]})
+        amd = self.cfg_file(lambda c: c["repo"].update(architectures=["amd64"]), only=None)
+        self.assertEqual(self.pipeline(at(), bootstrap=True, config=amd)["publish"], 0)
+        r = self.pipeline(at(hours=1), config=ROOT / "tools.yaml")
+        self.assertEqual(r["publish"], 0, r["log"])
+        self.assertIn(("pipx", "1.21.0-1"), self.packages("arm64"))
+        self.assertEqual(len(self.packages("arm64")), 5)
+        self.assert_consistent()
+        self.assert_adr001_equivalent()
 
 
 if __name__ == "__main__":
